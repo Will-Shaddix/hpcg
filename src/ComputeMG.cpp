@@ -72,7 +72,7 @@ static int ComputeMG_impl(const SparseMatrix & A, const Vector & r, Vector & x) 
 int ComputeMG(const SparseMatrix  & A, const Vector & r, Vector & x) {
 
 #if defined(ANNOTATE) && defined(KERNEL_MG)
-  const bool roi = HpcgRoiBegin();
+  const bool roi = HpcgRoiBegin(&A);
 #endif
 
   A.isMgOptimized = false;

@@ -104,7 +104,9 @@ int CG(const SparseMatrix & A, CGData & data, const Vector & b, Vector & x,
     // The ROI is one iteration of the armed CG call, not the whole call
     // (optMaxIters iterations): k == 2, the first iteration with the
     // steady-state sequence (MG, dot, WAXPBY, SpMV, dot, 2 WAXPBY, dot).
-    const bool roi = (k == 2) && HpcgRoiBegin();
+    // With HPCG_ROI_WARM = W, iterations 2 .. W+1 are warm-up and W+2 is
+    // measured (k >= 2 is the same as k == 2 when W = 0: the begin disarms).
+    const bool roi = (k >= 2) && HpcgRoiBegin(&A);
 #endif
     TICK();
     if (doPreconditioning)

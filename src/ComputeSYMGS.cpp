@@ -66,8 +66,8 @@ int ComputeSYMGS( const SparseMatrix & A, const Vector & r, Vector & x) {
 
 #if defined(ANNOTATE) && defined(KERNEL_SYMGS)
   // The first armed call is the finest level's presmoother in the first MG
-  // of the timed CG call.
-  const bool roi = HpcgRoiBegin();
+  // of the timed CG call. Warm-up counts only finest-level calls (&A).
+  const bool roi = HpcgRoiBegin(&A);
 #endif
 
 #ifdef HOV

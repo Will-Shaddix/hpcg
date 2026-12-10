@@ -54,7 +54,8 @@ int ComputeSPMV( const SparseMatrix & A, Vector & x, Vector & y) {
 #endif
 
 #if defined(ANNOTATE) && defined(KERNEL_SPMVM)
-  const bool roi = HpcgRoiBegin();
+  // Warm-up counts only finest-level calls (&A), not MG's coarse levels.
+  const bool roi = HpcgRoiBegin(&A);
 #endif
 
 #ifdef HOV

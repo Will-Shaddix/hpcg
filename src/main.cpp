@@ -66,6 +66,10 @@ using std::endl;
 #ifdef ANNOTATE
 // See hpcg_roi.hpp: set right before the first timed CG call.
 bool hpcg_roi_armed = false;
+int hpcg_roi_warm = 0;
+const void * hpcg_roi_level = nullptr;
+int hpcg_roi_rank = 0;
+int hpcg_roi_warm_left = -1;
 #endif // ANNOTATE
 /*!
   Main driver program: Construct synthetic problem, run V&V tests, compute benchmark parameters, run benchmark, report results.
@@ -356,7 +360,20 @@ int main(int argc, char * argv[]) {
     ZeroVector(x); // Zero out x
 #ifdef ANNOTATE
     // The KERNEL_* kernel marks its next call as the ROI (hpcg_roi.hpp).
-    if (i == 0) hpcg_roi_armed = true;
+    if (i == 0) {
+      // HPCG_ROI_WARM is read here, before the begin, so a checkpoint taken
+      // at the begin carries it.
+      const char * warm_env = getenv("HPCG_ROI_WARM");
+      hpcg_roi_warm = warm_env ? atoi(warm_env) : 0;
+      if (hpcg_roi_warm < 0) hpcg_roi_warm = 0;
+      hpcg_roi_level = &A;
+      hpcg_roi_rank = rank;
+      if (rank == 0) {
+        std::cout << "[HPCG-ROI] armed: warm-up calls = " << hpcg_roi_warm
+                  << " (HPCG_ROI_WARM)" << std::endl;
+      }
+      hpcg_roi_armed = true;
+    }
 #endif // ANNOTATE
     ierr = CG( A, data, b, x, optMaxIters, optTolerance, niters, normr, normr0, &times[0], true);
     if (ierr) HPCG_fout << "Error in call to CG: " << ierr << ".\n" << endl;
